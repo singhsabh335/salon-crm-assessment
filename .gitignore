@@ -1,0 +1,14 @@
+node_modules/
+.env
+atlas-credentials.env
+backend/.env
+backend/atlas-credentials.env
+.DS_Store
+coverage/
+dist/
+.expo/
+*.log
+mobile/.expo/
+mobile/ios/
+mobile/android/
+backend/coverage/
