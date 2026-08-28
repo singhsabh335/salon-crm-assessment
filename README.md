@@ -1,10 +1,10 @@
 # Salon CRM
 
-A focused multi-tenant Salon CRM slice: **backend API + React Native mobile app**.
+A focused multi-tenant Salon CRM slice: **backend API + React web panel + React Native mobile app**.
 
 This is not a complete CRM. It tests how a small product is designed and secured: role-based access, subscription gating, appointment conflict detection, geo-fencing, and tenant isolation.
 
-The **web panel is not built in this phase**. The backend already exposes the APIs the PDF web screens will need later.
+The **web panel** is a React + Material UI admin UI for owners, receptionists, and super admins.
 
 Source of truth: *Full-Stack Developer Technical Assessment — Salon CRM*.
 
@@ -15,11 +15,13 @@ Source of truth: *Full-Stack Developer Technical Assessment — Salon CRM*.
 | Piece | Status |
 | --- | --- |
 | Backend API (Node.js / Express / MongoDB) | Implemented |
+| Web panel (React / Material UI) | Implemented |
 | React Native mobile (Expo) | Implemented |
-| Web panel (React / MUI) | Out of scope this phase |
 | DB setup + seed | Implemented |
 
-**Mobile screens (PDF only):** Login, Dashboard, Check-In, Today's Appointments.
+**Web screens (PDF):** Login; Owner/Receptionist Dashboard, Appointments (list + create), Clients; Owner Subscription; Super Admin Plans, Salons, Subscription history.
+
+**Mobile screens (PDF):** Login, Dashboard, Check-In, Today's Appointments.
 
 ---
 
@@ -28,6 +30,7 @@ Source of truth: *Full-Stack Developer Technical Assessment — Salon CRM*.
 ```
 salon-crm/
 ├── backend/          Express API, Mongoose models, Jest tests
+├── web/              React + Material UI web panel (Vite)
 ├── mobile/           Expo React Native app
 ├── REQUIREMENTS.md   PDF-mapped checklist
 ├── ASSESSMENT-CHECKLIST.md
@@ -125,7 +128,42 @@ Health check: `GET http://localhost:4000/health`
 
 ---
 
-## 8. Mobile setup
+## 8. Web setup
+
+React 19, Vite, Material UI, React Router, Axios.
+
+```bash
+cd web
+cp .env.example .env
+npm install
+```
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Backend base URL (default `http://localhost:4000`) |
+
+## 9. Web run commands
+
+```bash
+cd web
+npm run dev       # http://localhost:5173
+npm run build
+npm run preview
+```
+
+Vite dev server proxies `/api` and `/attendance` to the backend when using the default port.
+
+**Role-based navigation (UI only — backend enforces permissions):**
+
+| Role | Screens |
+| --- | --- |
+| Super Admin | Plans (create/list), Salons (list + assign/renew/upgrade), Subscription history |
+| Salon Owner | Dashboard, Appointments (list + create + status), Clients, Subscription status |
+| Receptionist | Dashboard, Appointments (list + create), Clients |
+
+---
+
+## 10. Mobile setup
 
 Expo SDK 57, JavaScript, React Navigation, Axios, `expo-location`, `expo-secure-store`.
 
@@ -136,7 +174,7 @@ cp .env.example .env
 npm install
 ```
 
-## 9. Mobile run commands
+## 11. Mobile run commands
 
 ```bash
 cd mobile
@@ -153,24 +191,62 @@ Location permission is required for Check-In. Simulators need a simulated GPS po
 
 ---
 
-## 10. Test credentials
+## 12. Test credentials
 
-Password for every seed user: **`Password123!`**
+Use these after running `npm run seed` in `backend/`. The same accounts work for **web**, **mobile**, and direct **API** login (`POST /api/auth/login`).
 
-| Role | Email | Salon |
-| --- | --- | --- |
-| SUPER_ADMIN | `superadmin@saloncrm.test` | — |
-| SALON_OWNER | `owner.glow@saloncrm.test` | Glow Hair Studio |
-| RECEPTIONIST | `receptionist.glow@saloncrm.test` | Glow Hair Studio |
-| SALON_OWNER | `owner.luxe@saloncrm.test` | Luxe Beauty Lounge |
-| RECEPTIONIST | `receptionist.luxe@saloncrm.test` | Luxe Beauty Lounge |
+**Password for every seed user:** `Password123!`
 
-Glow geo-fence (inside check-in): `28.6315, 77.2167` radius **200 m**  
-Luxe geo-fence: `19.0596, 72.8295` radius **150 m**
+### Super Admin (web only — no salon dashboard)
+
+| Name | Email | Password | Use for |
+| --- | --- | --- | --- |
+| Asha Rao | `superadmin@saloncrm.test` | `Password123!` | Plans, Salons, Subscription history |
+
+### Glow Hair Studio
+
+| Role | Name | Email | Password | Use for |
+| --- | --- | --- | --- | --- |
+| SALON_OWNER | Meera Kapoor | `owner.glow@saloncrm.test` | `Password123!` | Web: dashboard, appointments, clients, subscription. Mobile: all staff screens. |
+| RECEPTIONIST | Rahul Verma | `receptionist.glow@saloncrm.test` | `Password123!` | Web: dashboard, appointments, clients (no subscription). Mobile: check-in, today’s appointments. |
+
+**Glow check-in coordinates (inside geo-fence):** `28.6315, 77.2167` · radius **200 m**
+
+### Luxe Beauty Lounge
+
+| Role | Name | Email | Password | Use for |
+| --- | --- | --- | --- | --- |
+| SALON_OWNER | Nina Dsouza | `owner.luxe@saloncrm.test` | `Password123!` | Same as Glow owner (separate tenant — use to test isolation). |
+| RECEPTIONIST | Farhan Ali | `receptionist.luxe@saloncrm.test` | `Password123!` | Same as Glow receptionist (Luxe tenant). |
+
+**Luxe check-in coordinates (inside geo-fence):** `19.0596, 72.8295` · radius **150 m**
+
+### Quick copy — all logins
+
+```text
+# Super Admin
+superadmin@saloncrm.test / Password123!
+
+# Glow Hair Studio
+owner.glow@saloncrm.test / Password123!
+receptionist.glow@saloncrm.test / Password123!
+
+# Luxe Beauty Lounge
+owner.luxe@saloncrm.test / Password123!
+receptionist.luxe@saloncrm.test / Password123!
+```
+
+### Where to sign in
+
+| App | URL / command |
+| --- | --- |
+| Web panel | http://localhost:5173/login (after `cd web && npm run dev`) |
+| Mobile | Expo app → Login screen (after `cd mobile && npm start`) |
+| API | `POST http://localhost:4000/api/auth/login` with JSON `{ "email", "password" }` |
 
 ---
 
-## 11. API overview
+## 13. API overview
 
 | Method | Path | Who | Notes |
 | --- | --- | --- | --- |
@@ -201,7 +277,7 @@ Unauthorized operations return **403**. Missing/invalid/expired JWT returns **40
 
 ---
 
-## 12. RBAC explanation
+## 14. RBAC explanation
 
 PDF: *“The backend must enforce every permission. Hiding a button on the frontend is not sufficient.”*
 
@@ -215,7 +291,7 @@ Middleware: `authenticate` + `authorizeRoles(...roles)`. Tests hit the API direc
 
 ---
 
-## 13. Tenant isolation explanation
+## 15. Tenant isolation explanation
 
 Every salon-scoped query filters by **`req.user.salonId`** from the authenticated user.
 
@@ -225,7 +301,7 @@ Super Admin **is** allowed to target a salon with `:salonId` on assign/renew/upg
 
 ---
 
-## 14. Subscription logic
+## 16. Subscription logic
 
 Plans: `name`, `price`, `durationInDays`, `maxStaff`, `maxAppointments`.
 
@@ -254,7 +330,7 @@ Dashboard and owner subscription status remain readable when expired so the app 
 
 ---
 
-## 15. Appointment conflict logic
+## 17. Appointment conflict logic
 
 Working hours: **09:00–20:00**. The appointment must fall fully inside that window. Start at 09:00 is valid. End at 20:00 is valid.
 
@@ -280,7 +356,7 @@ Statuses: `PENDING | CONFIRMED | CANCELLED | COMPLETED`. Create defaults to `PEN
 
 ---
 
-## 16. Geo-fencing / Haversine
+## 18. Geo-fencing / Haversine
 
 `POST /attendance/check-in` body: `{ latitude, longitude }` only.
 
@@ -299,7 +375,7 @@ Earth radius used: **6,371,000 m**.
 
 ---
 
-## 17. Assumptions
+## 19. Assumptions
 
 1. **Staff vs User.** `Staff` are bookable employees. `User` is a login account (`SUPER_ADMIN` / `SALON_OWNER` / `RECEPTIONIST`). Attendance is recorded against the logged-in user.
 2. **No Branch model.** PDF allows dropping Branch and storing lat/long/radius on Salon.
@@ -308,7 +384,7 @@ Earth radius used: **6,371,000 m**.
 5. **Check-in roles.** Owner and receptionist may check in. Super Admin has no salon.
 6. **Dashboard when expired.** Readable so subscription status can be shown. Mutating/list operational routes still 403.
 7. **Dashboard includes subscription status for receptionist** as a read-only field. Dedicated `/api/subscription/*` routes stay owner/admin only.
-8. **Web UI** is deferred; APIs for those screens exist.
+8. **Web UI** hides routes by role for usability; every permission is enforced on the API.
 9. **Multiple check-ins per day** are stored; dashboard is “Checked In” if any record is today.
 10. **Default appointment status** is `PENDING`.
 11. **maxStaff** is stored on the plan. There is no staff-create API in this slice (staff is seeded).
@@ -316,19 +392,17 @@ Earth radius used: **6,371,000 m**.
 
 ---
 
-## 18. Known limitations
+## 20. Known limitations
 
-- Web panel is not included in this phase.
-- No pagination, search, or appointment reminders.
+- No pagination, search, or appointment reminders on web or mobile.
 - Seed resets the database.
 - No refresh-token rotation or rate limiting.
 - GPS on simulators must be faked to test inside vs `OUT_OF_RANGE`.
 - `maxStaff` is not enforced by a write API (no staff create endpoint).
 - Error messages in development may include Mongoose validation text.
 
-## 19. What would be improved with more time
+## 21. What would be improved with more time
 
-- Build the PDF web panel on these APIs.
 - Link staff records to user accounts for named check-in.
 - Background job to persist `EXPIRED` instead of computing on read.
 - Pagination, audit log of RBAC denials, refresh tokens.
@@ -344,5 +418,6 @@ Earth radius used: **6,371,000 m**.
 - **PDF check-in path** `/attendance/check-in` is mounted in addition to `/api/attendance/check-in`.
 - **Subscription middleware** is reused rather than copying expiry checks into every controller.
 - **Overlap is interval-based**, not “same hour” or string equality.
+- **Web JWT** is stored in `localStorage` (acceptable for this assessment; production would use httpOnly cookies or refresh rotation).
 - **Mobile JWT** is stored in Expo SecureStore, not AsyncStorage.
 - **No extra frameworks** (no Redis, queues, TypeScript, ORM besides Mongoose).

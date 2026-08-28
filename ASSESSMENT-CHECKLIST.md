@@ -2,7 +2,7 @@
 
 Line-by-line mapping of the PDF (and this-phase implementation spec) to code and tests.
 
-**Legend:** Done = implemented and exercised. Out of scope = web UI this phase (APIs exist where the PDF needs them).
+**Legend:** Done = implemented and exercised.
 
 | Requirement | Status | Implementation / File | Test |
 | --- | --- | --- | --- |
@@ -69,6 +69,14 @@ Line-by-line mapping of the PDF (and this-phase implementation spec) to code and
 | No mobile appointment/client/plan/subscription management | Done | only four screens | — |
 | Mobile API layer | Done | `mobile/src/api/` | JWT, 401, 403, network |
 | API URL from config/env | Done | `mobile/src/config.js`, `EXPO_PUBLIC_API_URL` | — |
-| Web Login / Dashboard / Appointments / Clients / Plans / Salons / History UI | Out of scope this phase | APIs ready (see README API overview) | — |
+| Web Login | Done | `web/src/pages/LoginPage.jsx` | manual |
+| Web Dashboard (today count) | Done | `web/src/pages/DashboardPage.jsx` | manual |
+| Web Appointments list + create | Done | `web/src/pages/AppointmentsPage.jsx` | manual |
+| Web Clients list | Done | `web/src/pages/ClientsPage.jsx` | manual |
+| Web Owner Subscription status | Done | `web/src/pages/SubscriptionPage.jsx` | manual |
+| Web Super Admin Plans create/list | Done | `web/src/pages/PlansPage.jsx` | manual |
+| Web Super Admin Salons list | Done | `web/src/pages/SalonsPage.jsx` | manual |
+| Web Super Admin Subscription history | Done | `web/src/pages/SubscriptionHistoryPage.jsx` | manual |
+| Web role-based navigation | Done | `web/src/components/AppLayout.jsx`, `App.jsx` | UI hides; API enforces |
 | README setup, credentials, architecture, assumptions, limitations | Done | `salon-crm/README.md` | — |
 | Bonus features | Skipped | Core requirements prioritized | — |
